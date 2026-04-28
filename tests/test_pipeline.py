@@ -6,7 +6,6 @@ import json
 import tarfile
 from pathlib import Path
 
-import numpy as np
 import pytest
 
 from mcap2tensor.cli import main as cli_main

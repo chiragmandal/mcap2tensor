@@ -15,8 +15,8 @@ multi-hour recordings.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Optional, Sequence
 
 import numpy as np
 
@@ -29,15 +29,15 @@ class SynchronizedSample:
 
     timestamp_ns: int                 # camera frame timestamp (the anchor)
     camera: CameraFrame
-    lidar: Optional[LidarSweep] = None
-    imu: Optional[ImuSample] = None
+    lidar: LidarSweep | None = None
+    imu: ImuSample | None = None
 
     # Diagnostics: signed offset of matched record from the camera timestamp.
-    lidar_offset_ns: Optional[int] = None
-    imu_offset_ns: Optional[int] = None
+    lidar_offset_ns: int | None = None
+    imu_offset_ns: int | None = None
 
 
-def _nearest_index(query_ns: int, sorted_ts: np.ndarray) -> Optional[tuple[int, int]]:
+def _nearest_index(query_ns: int, sorted_ts: np.ndarray) -> tuple[int, int] | None:
     """Return ``(index, signed_offset_ns)`` of the nearest item, or ``None``."""
     if sorted_ts.size == 0:
         return None
@@ -83,10 +83,10 @@ def nearest_neighbor_sync(
         return []
 
     cameras = sorted(cameras, key=lambda c: c.timestamp_ns)
-    lidars = sorted(lidars, key=lambda l: l.timestamp_ns)
+    lidars = sorted(lidars, key=lambda ld: ld.timestamp_ns)
     imus = sorted(imus, key=lambda i: i.timestamp_ns)
 
-    lidar_ts = np.fromiter((l.timestamp_ns for l in lidars), dtype=np.int64, count=len(lidars))
+    lidar_ts = np.fromiter((ld.timestamp_ns for ld in lidars), dtype=np.int64, count=len(lidars))
     imu_ts = np.fromiter((i.timestamp_ns for i in imus), dtype=np.int64, count=len(imus))
 
     samples: list[SynchronizedSample] = []

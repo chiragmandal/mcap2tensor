@@ -5,7 +5,6 @@ from __future__ import annotations
 import logging
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Optional
 
 from .decoders import (
     CameraFrame,
@@ -34,13 +33,13 @@ class PipelineConfig:
     output_format: str = "parquet"  # "parquet" or "webdataset"
 
     # Optional explicit topic overrides. If None, topics are auto-classified.
-    camera_topic: Optional[str] = None
-    lidar_topic: Optional[str] = None
-    imu_topic: Optional[str] = None
+    camera_topic: str | None = None
+    lidar_topic: str | None = None
+    imu_topic: str | None = None
 
     # Optional whitelist of topics. If set, only these topics are read from the
     # MCAP. Topics not in the list are ignored even if classified successfully.
-    topics: Optional[list[str]] = None
+    topics: list[str] | None = None
 
     max_gap_ns: int = 50_000_000   # 50 ms
     shard_size: int = 1000
@@ -153,7 +152,7 @@ def run_pipeline(cfg: PipelineConfig) -> dict:
 # Internals
 # ---------------------------------------------------------------------------
 
-def _resolve_topics(cfg: PipelineConfig) -> tuple[Optional[str], Optional[str], Optional[str]]:
+def _resolve_topics(cfg: PipelineConfig) -> tuple[str | None, str | None, str | None]:
     """Pick camera, lidar, imu topics from the MCAP, honouring overrides."""
     from mcap.reader import make_reader
 
@@ -172,7 +171,7 @@ def _resolve_topics(cfg: PipelineConfig) -> tuple[Optional[str], Optional[str], 
         return cam, lidar, imu
 
     whitelist = set(cfg.topics) if cfg.topics else None
-    for ch_id, channel in summary.channels.items():
+    for _ch_id, channel in summary.channels.items():
         if whitelist is not None and channel.topic not in whitelist:
             continue
         schema = summary.schemas.get(channel.schema_id)

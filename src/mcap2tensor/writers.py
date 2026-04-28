@@ -11,8 +11,8 @@ import io
 import json
 import logging
 import tarfile
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Iterable, Optional
 
 import numpy as np
 
@@ -79,7 +79,7 @@ def write_parquet(
         ("imu_offset_ns", pa.int64()),
     ])
 
-    MISSING_OFFSET = np.iinfo(np.int64).min
+    missing_offset = np.iinfo(np.int64).min
     written_paths: list[Path] = []
     buffer: dict[str, list] = _empty_parquet_buffer()
     shard_idx = 0
@@ -138,10 +138,10 @@ def write_parquet(
             buffer["imu_orientation"].append(b"")
 
         buffer["lidar_offset_ns"].append(
-            int(s.lidar_offset_ns) if s.lidar_offset_ns is not None else MISSING_OFFSET
+            int(s.lidar_offset_ns) if s.lidar_offset_ns is not None else missing_offset
         )
         buffer["imu_offset_ns"].append(
-            int(s.imu_offset_ns) if s.imu_offset_ns is not None else MISSING_OFFSET
+            int(s.imu_offset_ns) if s.imu_offset_ns is not None else missing_offset
         )
 
         if len(buffer["timestamp_ns"]) >= shard_size:
@@ -198,8 +198,8 @@ def write_webdataset(
     written_paths: list[Path] = []
     shard_idx = 0
     sample_idx = 0
-    tf: Optional[tarfile.TarFile] = None
-    current_path: Optional[Path] = None
+    tf: tarfile.TarFile | None = None
+    current_path: Path | None = None
 
     def open_shard() -> None:
         nonlocal tf, current_path, shard_idx

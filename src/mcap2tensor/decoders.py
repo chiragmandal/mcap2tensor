@@ -17,10 +17,9 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass
-from typing import Any, Optional
+from typing import Any
 
 import numpy as np
-
 
 # ---------------------------------------------------------------------------
 # Typed records
@@ -53,7 +52,7 @@ class ImuSample:
     timestamp_ns: int
     angular_velocity: np.ndarray         # (3,) float32, rad / s
     linear_acceleration: np.ndarray      # (3,) float32, m / s^2
-    orientation: Optional[np.ndarray] = None  # (4,) float32, w, x, y, z
+    orientation: np.ndarray | None = None  # (4,) float32, w, x, y, z
 
 
 # ---------------------------------------------------------------------------
@@ -70,7 +69,7 @@ _LIDAR_SCHEMA_HINTS = ("pointcloud", "laserscan")
 _IMU_SCHEMA_HINTS = ("imu",)
 
 
-def classify_topic(topic: str, schema_name: str = "") -> Optional[str]:
+def classify_topic(topic: str, schema_name: str = "") -> str | None:
     """Return ``"camera"``, ``"lidar"``, ``"imu"`` or ``None`` for a topic.
 
     Heuristic: schema name takes precedence (e.g. ``sensor_msgs/msg/Image``),
@@ -229,7 +228,7 @@ def imu_from_ros2(decoded: Any, ts_ns: int) -> ImuSample:
     o = getattr(decoded, "orientation", None)
     angular = np.array([av.x, av.y, av.z], dtype=np.float32)
     linear = np.array([la.x, la.y, la.z], dtype=np.float32)
-    orient: Optional[np.ndarray] = None
+    orient: np.ndarray | None = None
     if o is not None:
         orient = np.array([o.w, o.x, o.y, o.z], dtype=np.float32)
     stamp_ns = _ros_stamp_to_ns(getattr(decoded, "header", None) and decoded.header.stamp, ts_ns)

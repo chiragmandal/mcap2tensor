@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Iterable, Optional
 
 
 def _camera_payload(i: int, h: int = 4, w: int = 4) -> dict:
@@ -56,7 +55,7 @@ def make_synthetic_mcap(
     camera_topic: str = "/camera",
     lidar_topic: str = "/lidar",
     imu_topic: str = "/imu",
-    start_offsets_ns: Optional[dict[str, int]] = None,
+    start_offsets_ns: dict[str, int] | None = None,
 ) -> Path:
     """Write a synthetic MCAP file and return its path."""
     from mcap.writer import Writer  # local import keeps this optional
