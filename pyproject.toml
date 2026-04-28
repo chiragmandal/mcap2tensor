@@ -1,0 +1,65 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mcap2tensor"
+version = "0.1.0"
+description = "Turn multi-sensor MCAP recordings into training-ready tensor shards (Parquet / WebDataset)."
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [{name = "MLOps", email = "noreply@example.com"}]
+keywords = ["mcap", "ros2", "lidar", "camera", "imu", "training", "parquet", "webdataset", "autonomous-driving"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering",
+]
+dependencies = [
+    "mcap>=1.2.0",
+    "numpy>=1.24",
+    "pyarrow>=14.0",
+]
+
+[project.optional-dependencies]
+ros2 = ["mcap-ros2-support>=0.5.5"]
+dev = [
+    "pytest>=7.4",
+    "pytest-cov>=4.1",
+    "ruff>=0.4",
+]
+all = ["mcap-ros2-support>=0.5.5"]
+
+[project.scripts]
+mcap2tensor = "mcap2tensor.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/your-org/mcap2tensor"
+Issues = "https://github.com/your-org/mcap2tensor/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+filterwarnings = ["error::DeprecationWarning"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "N"]
+ignore = ["E501"]
+
+[tool.coverage.run]
+source = ["mcap2tensor"]
+branch = true
